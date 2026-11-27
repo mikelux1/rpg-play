@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070B11" />
+  <title>TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)</title>
+  <meta name="description" content="A bilingual (EN / 简体中文) Five Dynasties multi-POV historical RPG — 4 chapters, 23 heroes, 7 tactical war battles, 7 1v1 duels, AI narrator & character voices." />
+
+  <!-- Rich Social Link Preview (iMessage, WeChat, Discord, Slack, X) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mikelux1.github.io/rpg-play/" />
+  <meta property="og:title" content="TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)" />
+  <meta property="og:description" content="Winter 959 AD. Command three fates across Later Zhou, the Huai frontier, and Wu-Yue in this bilingual Song-ink historical RPG with AI voices & orchestral music." />
+  <meta property="og:image" content="https://mikelux1.github.io/rpg-play/assets/img/og_preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)" />
+  <meta name="twitter:image" content="https://mikelux1.github.io/rpg-play/assets/img/og_preview.jpg" />
+
+  <!-- Smooth Chinese Calligraphy Font (LXGW WenKai Screen — subsetted for fast mobile web loading!) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=8.0" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8.0" />
+  <link rel="stylesheet" href="./styles.css?v=8.0" />
+
+  <!-- Google tag (gtag.js) — Tianming RPG Web (Property 566001005) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTNWS9DCQ3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BTNWS9DCQ3');
+  </script>
+</head>
+<body>
+  <!-- Soft ambient backdrop visible on wide desktop screens -->
+  <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Centered mobile-first RPG stage (100% full-bleed on phones, sleek 430px theater frame on desktop) -->
+  <div id="app-shell" class="app-shell">
+    <canvas id="weather-canvas" class="weather-canvas" aria-hidden="true"></canvas>
+    <main id="screen-root" class="screen-root">
+      <div class="boot-screen">
+        <div class="boot-seal">天命</div>
+        <div class="boot-title">TIANMING · THREE STARS OF FROST</div>
+        <div class="boot-sub">《天命 · 三星映霜》 · BETA / 测试版</div>
+        <div class="boot-spinner"></div>
+      </div>
+    </main>
+    <div id="modal-root" class="modal-root" aria-live="polite"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
+
+  <!-- Quiet desktop side info margin -->
+  <aside class="desktop-margin-note" aria-hidden="true">
+    <span class="beta-chip">BETA · 测试版</span>
+    <span>TIANMING: THREE STARS OF FROST · 《天命 · 三星映霜》</span>
+    <span>Best experienced with sound on · Tap any portrait or underlined name for lore</span>
+  </aside>
+
+  <script type="module" src="./js/app.js?v=8.0"></script>
+</body>
+</html>
