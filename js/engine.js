@@ -1,6 +1,6 @@
 // TIANMING: THREE STARS OF FROST — Complete 4-Chapter Web Game Engine
 // Faithful port of GameSession.swift, WarBattleEngine.swift, and ClassicDuelEngine.swift
-import { trackEvent } from "./analytics.js?v=8.0";
+import { trackEvent } from "./analytics.js?v=9.0";
 
 export const WEB_PLAY_URL = "https://mikelux1.github.io/rpg-play/";
 const SAVE_KEY = "tianming_web_save_v6";
@@ -97,14 +97,14 @@ export class WarBattleState {
     const highTerrains = new Set(["watchtower", "fort", "wall", "bastion"]);
     const openNodes = () => this.spec.nodes.filter(n => !this.unitAt(n.id));
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const pushFb = (nodeId, en, zh, kind) => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind });
+    const pushFb = (nodeId, en, zh, kind, iconName = "") => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind, icon: iconName });
 
     if (eff === "fire_marsh") {
       let targets = this.spec.nodes.filter(n => n.terrain === "marsh");
       if (!targets.length) targets = this.spec.nodes.filter(n => ["oil", "bridge"].includes(n.terrain));
       for (const n of targets) {
         this.burningNodeIds.add(n.id);
-        pushFb(n.id, "🔥 ABLAZE", "🔥 烈焰封翼", "fire");
+        pushFb(n.id, "ABLAZE", "烈焰封翼", "fire", "flame");
         const e = this.unitAt(n.id);
         if (e && e.side === "enemy" && e.strength > 1) {
           e.strength -= 1;
@@ -116,7 +116,7 @@ export class WarBattleState {
       if (!targets.length) targets = this.spec.nodes.filter(n => ["bridge", "marsh"].includes(n.terrain)).slice(0, 1);
       for (const n of targets) {
         this.burningNodeIds.add(n.id);
-        pushFb(n.id, "🔥 ABLAZE", "🔥 火舫焚锁", "fire");
+        pushFb(n.id, "ABLAZE", "火舫焚锁", "fire", "flame");
         const e = this.unitAt(n.id);
         if (e && e.side === "enemy" && e.strength > 1) {
           e.strength -= 1;
@@ -127,7 +127,7 @@ export class WarBattleState {
       const targets = this.spec.nodes.filter(n => ["oil", "marsh"].includes(n.terrain));
       for (const n of targets) {
         this.burningNodeIds.add(n.id);
-        pushFb(n.id, "🔥 ABLAZE", "🔥 火油封道", "fire");
+        pushFb(n.id, "ABLAZE", "火油封道", "fire", "flame");
         const e = this.unitAt(n.id);
         if (e && e.side === "enemy" && e.strength > 1) {
           e.strength -= 1;
@@ -140,10 +140,10 @@ export class WarBattleState {
       const ally = this.livingAllies().find(u => u.nodeId !== this.spec.objectiveNodeId && ["vanguard", "raider"].includes(u.role));
       if (opens[0] && ally) {
         ally.nodeId = opens[0].id;
-        pushFb(opens[0].id, "⚡ MIST FLANK", "⚡ 芦雾奇兵", "tactic");
+        pushFb(opens[0].id, "MIST FLANK", "芦雾奇兵", "tactic", "bolt");
       }
       const lead = this.livingAllies()[0];
-      if (lead) pushFb(lead.nodeId, "⚡ 0 COUNTER T1", "⚡ 首回免反击", "tactic");
+      if (lead) pushFb(lead.nodeId, "0 COUNTER T1", "首回免反击", "tactic", "bolt");
     } else if (eff === "secret_chain") {
       const opens = openNodes();
       const obj = this.node(this.spec.objectiveNodeId);
@@ -152,7 +152,7 @@ export class WarBattleState {
         || this.livingAllies().find(u => u.nodeId !== this.spec.objectiveNodeId);
       if (behind && infil) {
         infil.nodeId = behind.id;
-        pushFb(behind.id, "🗡 BEHIND LINES", "🗡 暗渡敌后", "tactic");
+        pushFb(behind.id, "BEHIND LINES", "暗渡敌后", "tactic", "sword");
       }
       const guard = this.livingEnemies().find(e => !e.maxBossShield && e.role !== "commander" && e.strength > 1);
       if (guard) {
@@ -167,10 +167,10 @@ export class WarBattleState {
       const flanker = this.livingAllies().find(u => u.nodeId !== this.spec.objectiveNodeId && ["raider", "vanguard"].includes(u.role));
       if (rear && flanker) {
         flanker.nodeId = rear.id;
-        pushFb(rear.id, "⚡ PINCER FLANK", "⚡ 奇兵抄后", "tactic");
+        pushFb(rear.id, "PINCER FLANK", "奇兵抄后", "tactic", "bolt");
       }
       const lead = this.livingAllies()[0];
-      if (lead) pushFb(lead.nodeId, "⚡ 0 COUNTER T1", "⚡ 首回免反击", "tactic");
+      if (lead) pushFb(lead.nodeId, "0 COUNTER T1", "首回免反击", "tactic", "bolt");
     } else if (eff === "bluff_stall") {
       const opens = openNodes();
       const lowOpen = opens.find(n => !highTerrains.has(n.terrain)) || opens[0];
@@ -178,12 +178,12 @@ export class WarBattleState {
       if (lowOpen && highEnemy) {
         const oldId = highEnemy.nodeId;
         highEnemy.nodeId = lowOpen.id;
-        pushFb(oldId, "⬇ LEFT COVER", "⬇ 弃守高台", "tactic");
-        pushFb(lowOpen.id, "⬇ LURED!", "⬇ 中计孤进", "tactic");
+        pushFb(oldId, "LEFT COVER", "弃守高台", "tactic", "arrowDown");
+        pushFb(lowOpen.id, "LURED!", "中计孤进", "tactic", "arrowDown");
       }
       if (this.spec.objectiveMode === "hold") {
         this.effectiveTurnLimit = Math.max(2, this.spec.turnLimit - 1);
-        pushFb(this.spec.objectiveNodeId, "⏳ HOLD -1 TURN", "⏳ 守阵 -1 回合", "heal");
+        pushFb(this.spec.objectiveNodeId, "HOLD -1 TURN", "守阵 -1 回合", "heal", "hourglass");
       }
     } else if (eff === "pipa_distract") {
       this.turnOneAmbushNoCounter = true;
@@ -192,13 +192,13 @@ export class WarBattleState {
       if (opens[0] && highEnemy) {
         const oldId = highEnemy.nodeId;
         highEnemy.nodeId = opens[0].id;
-        pushFb(oldId, "🎵 LEFT TOWER", "🎵 弃堡中计", "tactic");
-        pushFb(opens[0].id, "🎵 DISTRACTED", "🎵 琵琶惑敌", "tactic");
+        pushFb(oldId, "LEFT TOWER", "弃堡中计", "tactic", "music");
+        pushFb(opens[0].id, "DISTRACTED", "琵琶惑敌", "tactic", "music");
       } else {
         const foe = this.livingEnemies().find(e => !e.maxBossShield && e.strength > 1);
         if (foe) {
           foe.strength -= 1;
-          pushFb(foe.nodeId, "🎵 -1", "🎵 -1", "damage");
+          pushFb(foe.nodeId, "-1", "-1", "damage", "music");
         }
       }
     } else if (eff === "frost_shieldwall") {
@@ -207,12 +207,12 @@ export class WarBattleState {
         if (defendTerrains.has(this.node(a.nodeId)?.terrain || "")) {
           a.strength += 1;
           a.maxStrength += 1;
-          pushFb(a.nodeId, "🛡 +1 HP", "🛡 固阵 +1", "heal");
+          pushFb(a.nodeId, "+1 HP", "固阵 +1", "heal", "shield");
         }
       }
       if (this.spec.objectiveMode === "hold") {
         this.effectiveTurnLimit = Math.max(2, this.spec.turnLimit - 1);
-        pushFb(this.spec.objectiveNodeId, "⏳ HOLD -1 TURN", "⏳ 守阵 -1 回合", "heal");
+        pushFb(this.spec.objectiveNodeId, "HOLD -1 TURN", "守阵 -1 回合", "heal", "hourglass");
       }
     }
 
@@ -284,9 +284,12 @@ export class WarBattleState {
     this.turnBannerAlert = null;
     this.lastFeedbackBurst = [];
 
+    const moves = [];
     if (!defender) {
+      const fromNodeId = attacker.nodeId;
       attacker.nodeId = nodeId;
       attacker.acted = true;
+      moves.push({ unitId: attacker.id, fromNodeId, toNodeId: nodeId });
       const targetNode = this.node(nodeId);
       if (this.terrainRulesEnabled && WarBattleState.isSupplyCamp(targetNode?.terrain) && attacker.strength < attacker.maxStrength) {
         attacker.strength += 1;
@@ -302,12 +305,16 @@ export class WarBattleState {
         };
       }
     } else if (defender.side === "enemy") {
+      const fromNodeId = attacker.nodeId;
       clashes.push(this._resolveClash(attacker, defender));
+      if (attacker.nodeId !== fromNodeId) {
+        moves.push({ unitId: attacker.id, fromNodeId, toNodeId: attacker.nodeId });
+      }
     }
 
     this._evaluateOutcome();
     this.selectedUnitId = this.firstAvailableAllyId();
-    return { clashes, feedback: [...this.lastFeedbackBurst] };
+    return { clashes, feedback: [...this.lastFeedbackBurst], moves };
   }
 
   _countAdjacentAllies(nodeId, side, excludeId) {
@@ -385,7 +392,7 @@ export class WarBattleState {
 
     this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: defNodeId, label: { en: `-${dmgToDef}`, zh: `-${dmgToDef}` }, kind: "damage" });
     if (shieldBroken) {
-      this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: defNodeId, label: { en: "🛡 BROKEN!", zh: "🛡 破壁" }, kind: "shield" });
+      this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: defNodeId, label: { en: "BROKEN!", zh: "破壁" }, kind: "shield", icon: "shield" });
     }
     if (dmgToAtk > 0) {
       this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: atkNodeId, label: { en: `-${dmgToAtk}`, zh: `-${dmgToAtk}` }, kind: "damage" });
@@ -419,67 +426,94 @@ export class WarBattleState {
     this.turnBannerAlert = null;
     const eff = this.stratagem.effectKind;
     const burst = [];
-    const pushFb = (nodeId, en, zh, kind) => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind });
+    const pushFb = (nodeId, en, zh, kind, iconName = "") => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind, icon: iconName });
 
     // Any active 36 Stratagem cracks enemy Boss Shields by 1!
     this.livingEnemies().forEach(e => {
       if (e.bossShield > 0) {
         e.bossShield = Math.max(0, e.bossShield - 1);
-        pushFb(e.nodeId, "🛡 -1", "🛡 破壁 -1", "shield");
+        pushFb(e.nodeId, "-1 GUARD", "破壁 -1", "shield", "shield");
       }
     });
 
     let detail = this.stratagem.battleEffectSummary || { en: "", zh: "" };
+    let artImage = "fx_strat_bluff";
 
     if (["fire_barge", "fire_marsh", "beacon_ambush"].includes(eff)) {
+      artImage = "fx_strat_fire";
+      let lit = 0;
       this.spec.nodes
         .filter(n => ["marsh", "bridge", "chain", "oil", "gate"].includes(n.terrain))
         .forEach(n => {
-          this.burningNodeIds.add(n.id);
-          pushFb(n.id, "🔥", "🔥", "fire");
+          if (lit < 2) {
+            if (!this.burningNodeIds.has(n.id)) {
+              this.burningNodeIds.add(n.id);
+              pushFb(n.id, "ABLAZE", "火障", "fire", "flame");
+            }
+            lit += 1;
+          }
         });
       let hits = 0;
       this.livingEnemies().forEach(e => {
         if (hits < 2) {
-          e.strength = Math.max(0, e.strength - 2);
-          pushFb(e.nodeId, "-2", "-2", "damage");
+          e.strength = Math.max(0, e.strength - 1);
+          pushFb(e.nodeId, "-1", "-1", "damage");
           hits += 1;
         }
       });
       detail = {
-        en: `${this.stratagem.name.en} erupts! Blazing oil shatters the enemy vanguard!`,
-        zh: `「${this.stratagem.hanziTitle}」发动！烈焰火势席卷敌阵，敌军前锋大乱！`,
+        en: `${this.stratagem.name.en} erupts! Blazing chokepoints scorch the enemy vanguard (-1 HP)!`,
+        zh: `「${this.stratagem.hanziTitle}」发动！火障封锁要道，两支前锋敌军受创（-1 兵力）！`,
       };
     } else if (["mist_flank", "pipa_distract", "river_pincer"].includes(eff)) {
+      artImage = "fx_strat_mist";
+      let foeHits = 0;
       this.livingEnemies().forEach(e => {
-        e.strength = Math.max(0, e.strength - 1);
-        pushFb(e.nodeId, "-1", "-1", "damage");
+        if (foeHits < 2) {
+          e.strength = Math.max(0, e.strength - 1);
+          pushFb(e.nodeId, "-1", "-1", "damage");
+          foeHits += 1;
+        }
       });
+      let refreshed = 0;
       this.livingAllies().forEach(a => {
-        a.acted = false;
-        pushFb(a.nodeId, "↻ ACT AGAIN", "↻ 再动", "refresh");
+        if (a.acted && refreshed < 2) {
+          a.acted = false;
+          pushFb(a.nodeId, "ACT AGAIN", "再动", "refresh", "refresh");
+          refreshed += 1;
+        }
       });
+      if (refreshed === 0 && this.livingAllies()[0]) {
+        pushFb(this.livingAllies()[0].nodeId, "AMBUSH READY", "先机已成", "refresh", "bolt");
+      }
       detail = {
-        en: `${this.stratagem.name.en} confounds the foe—your squads seize a sudden extra strike!`,
-        zh: `「${this.stratagem.hanziTitle}」得手！敌军顾此失彼，我方诸队士气大振、再得先机！`,
+        en: `${this.stratagem.name.en} confounds the foe—up to 2 frontline foes take -1 HP and 2 acted squads rally!`,
+        zh: `「${this.stratagem.hanziTitle}」得手！两支前锋敌军阵脚大乱（-1 兵力），至多两支已动我军再得先机！`,
       };
     } else {
       // bluff_stall / secret_chain / frost_shieldwall
+      artImage = "fx_strat_bluff";
+      let healedCount = 0;
       this.livingAllies().forEach(a => {
-        const healed = a.strength < a.maxStrength;
-        a.strength = Math.min(a.maxStrength, a.strength + 1);
-        a.acted = false;
-        if (healed) pushFb(a.nodeId, "+1 · ↻ ACT AGAIN", "+1 · ↻ 再动", "heal");
-        else pushFb(a.nodeId, "↻ ACT AGAIN", "↻ 再动", "refresh");
+        if (a.strength < a.maxStrength && healedCount < 2) {
+          a.strength = Math.min(a.maxStrength, a.strength + 1);
+          pushFb(a.nodeId, "+1 HP", "+1 兵力", "heal", "cross");
+          healedCount += 1;
+        }
       });
+      const actedAlly = this.livingAllies().find(a => a.acted);
+      if (actedAlly) {
+        actedAlly.acted = false;
+        pushFb(actedAlly.nodeId, "ACT AGAIN", "再动", "refresh", "refresh");
+      }
       const strongest = [...this.livingEnemies()].sort((a, b) => b.strength - a.strength)[0];
-      if (strongest) {
+      if (strongest && !strongest.maxBossShield) {
         strongest.strength = Math.max(0, strongest.strength - 1);
         pushFb(strongest.nodeId, "-1", "-1", "damage");
       }
       detail = {
-        en: `${this.stratagem.name.en} turns the tide—allies rally and the enemy column hesitates!`,
-        zh: `「${this.stratagem.hanziTitle}」出奇制胜！我军重振士气，敌阵迟疑退缩！`,
+        en: `${this.stratagem.name.en} steadies the line—wounded allies mend (+1) and one squad seizes an extra move!`,
+        zh: `「${this.stratagem.hanziTitle}」稳住战线！至多两支伤兵回血（+1），一支已动小队再行进军！`,
       };
     }
 
@@ -487,7 +521,7 @@ export class WarBattleState {
     this.statusBanner = detail;
     this._evaluateOutcome();
     this.selectedUnitId = this.firstAvailableAllyId();
-    return { title: this.stratagem.name, subtitle: this.stratagem.hanziTitle, detail, feedback: burst };
+    return { title: this.stratagem.name, subtitle: this.stratagem.hanziTitle, detail, feedback: burst, artImage };
   }
 
   unleashUnite() {
@@ -496,12 +530,12 @@ export class WarBattleState {
     this.turnBannerAlert = null;
     const u = this.uniteStratagem;
     const burst = [];
-    const pushFb = (nodeId, en, zh, kind) => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind });
+    const pushFb = (nodeId, en, zh, kind, iconName = "") => burst.push({ id: `${Date.now()}_${Math.random()}`, nodeId, label: { en, zh }, kind, icon: iconName });
 
     this.livingEnemies().forEach(e => {
       if (e.bossShield > 0) {
         e.bossShield = 0;
-        pushFb(e.nodeId, "🛡 BROKEN!", "🛡 铁壁崩碎", "shield");
+        pushFb(e.nodeId, "BROKEN!", "铁壁崩碎", "shield", "shield");
       }
     });
 
@@ -512,7 +546,7 @@ export class WarBattleState {
       });
       this.livingAllies().forEach(a => {
         a.strength = Math.min(a.maxStrength, a.strength + 1);
-        pushFb(a.nodeId, "+1", "+1", "heal");
+        pushFb(a.nodeId, "+1", "+1", "heal", "cross");
       });
     } else if (u.effectKind === "shadow_spear_pincer") {
       this.livingEnemies().forEach(e => {
@@ -522,7 +556,7 @@ export class WarBattleState {
       });
       this.livingAllies().forEach(a => {
         a.acted = false;
-        pushFb(a.nodeId, "↻ ACT AGAIN", "↻ 再动", "refresh");
+        pushFb(a.nodeId, "ACT AGAIN", "再动", "refresh", "refresh");
       });
     } else {
       // three_stars_dawn
@@ -533,7 +567,7 @@ export class WarBattleState {
       this.livingAllies().forEach(a => {
         a.strength = Math.min(a.maxStrength, a.strength + 1);
         a.acted = false;
-        pushFb(a.nodeId, "+1 · ↻ ACT AGAIN", "+1 · ↻ 再动", "refresh");
+        pushFb(a.nodeId, "+1 · ACT AGAIN", "+1 · 再动", "refresh", "refresh");
       });
     }
 
@@ -541,7 +575,7 @@ export class WarBattleState {
     this.statusBanner = u.battleEffectSummary;
     this._evaluateOutcome();
     this.selectedUnitId = this.firstAvailableAllyId();
-    return { ...u, feedback: burst };
+    return { ...u, feedback: burst, artImage: "fx_finisher_three_stars" };
   }
 
   endPlayerTurn() {
@@ -551,15 +585,16 @@ export class WarBattleState {
     this.lastFeedbackBurst = [];
 
     // Burning tile tick damage on enemies standing in fire (Ch 1-4!)
+    const moves = [];
     if (this.burningNodeIds.size > 0) {
       for (const enemy of this.livingEnemies()) {
         if (this.burningNodeIds.has(enemy.nodeId)) {
           enemy.strength = Math.max(0, enemy.strength - 1);
-          this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: enemy.nodeId, label: { en: "🔥 -1", zh: "🔥 灼伤 -1" }, kind: "fire" });
+          this.lastFeedbackBurst.push({ id: `${Date.now()}_${Math.random()}`, nodeId: enemy.nodeId, label: { en: "-1 BURN", zh: "灼伤 -1" }, kind: "fire", icon: "flame" });
         }
       }
       this._evaluateOutcome();
-      if (this.outcome !== "ongoing") return { clashes, feedback: [...this.lastFeedbackBurst] };
+      if (this.outcome !== "ongoing") return { clashes, feedback: [...this.lastFeedbackBurst], moves };
     }
 
     for (const enemy of this.livingEnemies()) {
@@ -584,12 +619,14 @@ export class WarBattleState {
           freeNeighbors.sort((a, b) =>
             Math.hypot(a.x - goalNode.x, a.y - goalNode.y) - Math.hypot(b.x - goalNode.x, b.y - goalNode.y)
           );
+          const fromNodeId = enemy.nodeId;
           enemy.nodeId = freeNeighbors[0].id;
+          moves.push({ unitId: enemy.id, fromNodeId, toNodeId: enemy.nodeId });
         }
       }
     }
 
-    if (this.outcome !== "ongoing") return { clashes, feedback: [...this.lastFeedbackBurst] };
+    if (this.outcome !== "ongoing") return { clashes, feedback: [...this.lastFeedbackBurst], moves };
 
     this.turn += 1;
     this.livingAllies().forEach(a => {
@@ -627,7 +664,7 @@ export class WarBattleState {
 
     this._evaluateOutcome();
     this.selectedUnitId = this.firstAvailableAllyId();
-    return { clashes, feedback: [...this.lastFeedbackBurst] };
+    return { clashes, feedback: [...this.lastFeedbackBurst], moves };
   }
 
   _evaluateOutcome() {
@@ -683,6 +720,33 @@ export class ClassicDuelState {
     return this.spec.rounds[this.roundIndex % this.spec.rounds.length];
   }
 
+  get nextHintCost() {
+    if (this.difficultyMode === "guided" || this.isTutorial) return "free";
+    if (this.momentum >= 1) return "momentum";
+    if (this.playerSpirit > 1) return "spirit";
+    return "unavailable";
+  }
+
+  spendForInstinctHint() {
+    if (this.revealInstinctHint || this.isFinished) return "free";
+    const cost = this.nextHintCost;
+    if (cost === "free") {
+      this.revealInstinctHint = true;
+      return "free";
+    }
+    if (cost === "momentum") {
+      this.momentum = Math.max(0, this.momentum - 1);
+      this.revealInstinctHint = true;
+      return "momentum";
+    }
+    if (cost === "spirit") {
+      this.playerSpirit = Math.max(1, this.playerSpirit - 1);
+      this.revealInstinctHint = true;
+      return "spirit";
+    }
+    return "unavailable";
+  }
+
   static resolveTriangle(player, enemy) {
     if (player === "attack" && enemy === "wildBlow") return ["playerCountered", 2, 0];
     if (player === "wildBlow" && enemy === "defend") return ["playerCountered", 2, 0];
@@ -714,7 +778,7 @@ export class ClassicDuelState {
 
     const phaseJustTriggered = this._checkPhaseTwo();
     this.roundIndex += 1;
-    if (this.difficultyMode === "master") this.revealInstinctHint = false;
+    if (this.difficultyMode !== "guided" && !this.isTutorial) this.revealInstinctHint = false;
 
     return {
       resultKind: kind,
@@ -735,7 +799,7 @@ export class ClassicDuelState {
     this.enemySpirit = Math.max(0, this.enemySpirit - dmg);
     const phaseJustTriggered = this._checkPhaseTwo();
     this.roundIndex += 1;
-    if (this.difficultyMode === "master") this.revealInstinctHint = false;
+    if (this.difficultyMode !== "guided" && !this.isTutorial) this.revealInstinctHint = false;
 
     return {
       resultKind: "signatureFinisher",
@@ -744,6 +808,7 @@ export class ClassicDuelState {
       dmgToEnemy: dmg,
       dmgToPlayer: 0,
       isBondedUnite: this.hasBondedAssist,
+      finisherImage: this.spec.finisherImage || "fx_finisher_three_stars",
       phaseJustTriggered,
       headline: this.spec.finisherName || { en: "SIGNATURE FINISHER!", zh: "绝技破敌！" },
       bark: this.spec.finisherBark || {
@@ -785,9 +850,11 @@ export class WebGameSession {
     this.onRender = onRender;
     this.onToast = onToast;
 
-    this.state = this._loadSave() || this._freshState("en");
+    this.state = this._loadSave() || this._freshState("zh");
     this.screen = this.state.hasWatchedOpening ? { type: "hub" } : { type: "opening" };
-    this.modal = null; // null | { type: 'roster' | 'starBio' | 'gloss' | 'log' | 'sound', payload }
+    this.modal = null; // null | { type: 'roster' | 'starBio' | 'gloss' | 'log' | 'sound' | 'guide', payload }
+    this.victoryFanfarePlayed = false;
+    this.recentUnitMoves = [];
 
     this.activeBattle = null;
     this.activeDuel = null;
@@ -902,7 +969,7 @@ export class WebGameSession {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.state)); } catch {}
   }
 
-  get lang() { return this.state.language || "en"; }
+  get lang() { return this.state.language || "zh"; }
   get currentChapter() { return this.chaptersById.get(this.state.selectedChapterId) || this.data.chapters[0]; }
 
   heroSpec(chId, heroId) {
@@ -1263,6 +1330,7 @@ export class WebGameSession {
   }
 
   enterHeroChapter(heroId, chapterId) {
+    this.audio.stopVoice({ silent: true });
     const chId = chapterId || this.state.selectedChapterId;
     const hero = this.heroSpec(chId, heroId);
     const key = `${chId}:${heroId}`;
@@ -1298,6 +1366,8 @@ export class WebGameSession {
   }
 
   advanceStory(chId, heroId, nextNodeId, { setRipple = null, grantStarId = null } = {}) {
+    // Immediately kill previous page's voice so audio NEVER bleeds into the next screen!
+    this.audio.stopVoice({ silent: true });
     if (setRipple && !this.state.ripples.includes(setRipple)) this.state.ripples.push(setRipple);
     if (grantStarId) this.recruitStar(grantStarId);
     if (!nextNodeId) {
@@ -1325,6 +1395,7 @@ export class WebGameSession {
   }
 
   inspectHotspot(hs) {
+    this.audio.stopVoice({ silent: true });
     this.inspectedHotspotIds.add(hs.id);
     this.activeHotspot = hs;
     if (hs.setRipple && !this.state.ripples.includes(hs.setRipple)) this.state.ripples.push(hs.setRipple);
@@ -1342,6 +1413,7 @@ export class WebGameSession {
   }
 
   chooseStratagem(chId, heroId, stratagem, nextNodeId) {
+    this.audio.stopVoice({ silent: true });
     this.state.chosenStratagems[`${chId}:${heroId}`] = stratagem.id;
     const rippleKey = `stratagem_${stratagem.id}`;
     if (!this.state.ripples.includes(rippleKey)) this.state.ripples.push(rippleKey);
@@ -1398,8 +1470,10 @@ export class WebGameSession {
     this.stratagemOverlay = null;
     this.uniteOverlay = null;
     this.pendingMapFeedback = [];
+    this.victoryFanfarePlayed = false;
+    this.recentUnitMoves = [];
     this.triggerMapFeedback(this.activeBattle.lastFeedbackBurst || []);
-    this.audio.stopVoice();
+    this.audio.stopVoice({ silent: true });
     this.audio.playSFX("sfx_war_horn");
     this.screen = { type: "warBattle", chapterId: chId, heroId, battleId, nextNodeId };
     trackEvent("battle_start", { chapter_id: chId, battle_id: battleId, stratagem_id: strat?.id || "none" });
@@ -1428,6 +1502,8 @@ export class WebGameSession {
       : false;
     this.activeDuel = new ClassicDuelState(spec, hasAssist);
     this.duelSlashOverlay = null;
+    this.victoryFanfarePlayed = false;
+    this.audio.stopVoice({ silent: true });
     this.audio.playSFX("sfx_sword_clash");
     this.screen = { type: "duel", chapterId: chId, heroId, duelId, nextNodeId };
     trackEvent("duel_start", { chapter_id: chId, duel_id: duelId });
@@ -1487,7 +1563,15 @@ export class WebGameSession {
     return ch.convergence.beats.filter(b => !b.requiredRipple || this.state.ripples.includes(b.requiredRipple));
   }
 
+  playVictoryFanfareOnce() {
+    if (this.victoryFanfarePlayed) return;
+    this.victoryFanfarePlayed = true;
+    this.audio.stopVoice({ silent: true });
+    this.audio.playMusic("theme_victory_fanfare", { forceRestart: true, loops: false });
+  }
+
   enterConvergence(chId) {
+    this.audio.stopVoice({ silent: true });
     this.convergenceBeatIndex = 0;
     this.screen = { type: "convergence", chapterId: chId };
     const beats = this.visibleConvergenceBeats(chId);
@@ -1507,6 +1591,7 @@ export class WebGameSession {
   }
 
   advanceConvergenceBeat(chId) {
+    this.audio.stopVoice({ silent: true });
     const beats = this.visibleConvergenceBeats(chId);
     if (this.convergenceBeatIndex < beats.length - 1) {
       this.convergenceBeatIndex += 1;
@@ -1533,15 +1618,33 @@ export class WebGameSession {
   }
 
   // Fortress HQ
-  openFortressHQ() {
+  openFortressHQ(returnTo = null) {
     this.activeBond = null;
+    this.hqReturnScreen = returnTo;
     this.screen = { type: "fortressHQ" };
     this.audio.stopVoice();
     this.syncMusic();
     this.onRender();
   }
 
+  leaveFortressHQ() {
+    this.audio.stopVoice();
+    this.activeBond = null;
+    if (this.hqReturnScreen && this.hqReturnScreen.type === "story") {
+      const ret = this.hqReturnScreen;
+      this.hqReturnScreen = null;
+      this.screen = ret;
+      this._applyNodeArrival(ret.chapterId, ret.heroId);
+      this.syncMusic();
+      this.onRender();
+      return;
+    }
+    this.hqReturnScreen = null;
+    this.returnToHub();
+  }
+
   startBond(bond) {
+    this.audio.stopVoice({ silent: true });
     this.activeBond = bond;
     this.bondBeatIndex = 0;
     this.chosenBondReply = null;
@@ -1562,6 +1665,7 @@ export class WebGameSession {
 
   advanceBondBeat() {
     if (!this.activeBond) return;
+    this.audio.stopVoice({ silent: true });
     this.bondBeatIndex += 1;
     if (this.bondBeatIndex < this.activeBond.beats.length) {
       const b = this.activeBond.beats[this.bondBeatIndex];

@@ -1,30 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070B11" />
-  <title>TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)</title>
-  <meta name="description" content="A bilingual (EN / 简体中文) Five Dynasties multi-POV historical RPG — 4 chapters, 23 heroes, 7 tactical war battles, 7 1v1 duels, AI narrator & character voices." />
+  <title>《天命 · 三星映霜》 · TIANMING: Three Stars of Frost (测试版)</title>
+  <meta name="description" content="五代十国多视角双语历史战棋RPG——四卷剧情、二十三位群英、七场军阵合战与一骑讨、专属AI旁白与配音及原创民乐交响原声。" />
 
   <!-- Rich Social Link Preview (iMessage, WeChat, Discord, Slack, X) -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mikelux1.github.io/rpg-play/" />
-  <meta property="og:title" content="TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)" />
-  <meta property="og:description" content="Winter 959 AD. Command three fates across Later Zhou, the Huai frontier, and Wu-Yue in this bilingual Song-ink historical RPG with AI voices & orchestral music." />
+  <meta property="og:title" content="《天命 · 三星映霜》 · TIANMING: Three Stars of Frost (测试版)" />
+  <meta property="og:description" content="显德六年冬，淮水清霜、汴梁风雪、临安烟雨。三路主角自由启程，以三十六计与抉择改写五代命运。" />
   <meta property="og:image" content="https://mikelux1.github.io/rpg-play/assets/img/og_preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TIANMING: Three Stars of Frost · 《天命 · 三星映霜》 (Beta)" />
+  <meta name="twitter:title" content="《天命 · 三星映霜》 · TIANMING: Three Stars of Frost (测试版)" />
   <meta name="twitter:image" content="https://mikelux1.github.io/rpg-play/assets/img/og_preview.jpg" />
 
   <!-- Smooth Chinese Calligraphy Font (LXGW WenKai Screen — subsetted for fast mobile web loading!) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.1.0/style.css" />
-  <link rel="icon" type="image/png" href="./favicon.png?v=8.0" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8.0" />
-  <link rel="stylesheet" href="./styles.css?v=8.0" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=9.0" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9.0" />
+  <link rel="stylesheet" href="./styles.css?v=9.0" />
 
   <!-- Google tag (gtag.js) — Tianming RPG Web (Property 566001005) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BTNWS9DCQ3"></script>
@@ -35,7 +35,7 @@
     gtag('config', 'G-BTNWS9DCQ3');
   </script>
 </head>
-<body>
+  <body class="lang-zh">
   <!-- Soft ambient backdrop visible on wide desktop screens -->
   <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
 
@@ -44,9 +44,9 @@
     <canvas id="weather-canvas" class="weather-canvas" aria-hidden="true"></canvas>
     <main id="screen-root" class="screen-root">
       <div class="boot-screen">
-        <div class="boot-seal">天命</div>
-        <div class="boot-title">TIANMING · THREE STARS OF FROST</div>
-        <div class="boot-sub">《天命 · 三星映霜》 · BETA / 测试版</div>
+        <img src="./apple-touch-icon.png?v=9.0" alt="天命" class="boot-app-icon" />
+        <div class="boot-title">《天命 · 三星映霜》</div>
+        <div class="boot-sub">TIANMING · THREE STARS OF FROST · 测试版 / BETA</div>
         <div class="boot-spinner"></div>
       </div>
     </main>
@@ -56,11 +56,11 @@
 
   <!-- Quiet desktop side info margin -->
   <aside class="desktop-margin-note" aria-hidden="true">
-    <span class="beta-chip">BETA · 测试版</span>
-    <span>TIANMING: THREE STARS OF FROST · 《天命 · 三星映霜》</span>
-    <span>Best experienced with sound on · Tap any portrait or underlined name for lore</span>
+    <span class="beta-chip">测试版 · BETA</span>
+    <span>《天命 · 三星映霜》 · TIANMING: THREE STARS OF FROST</span>
+    <span>建议开启声音游玩 · 轻触头像或下划线名号即可查看人物与典故</span>
   </aside>
 
-  <script type="module" src="./js/app.js?v=8.0"></script>
+  <script type="module" src="./js/app.js?v=9.0"></script>
 </body>
 </html>

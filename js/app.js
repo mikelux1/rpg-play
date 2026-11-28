@@ -1,10 +1,10 @@
 // TIANMING: THREE STARS OF FROST — Web Entry Point
-import { WebAudioController } from "./audio.js?v=8.0";
-import { WebGameSession } from "./engine.js?v=8.0";
-import { WebUIRenderer, WeatherRenderer, OP_KEYFRAMES } from "./ui.js?v=8.0";
+import { WebAudioController } from "./audio.js?v=9.0";
+import { WebGameSession } from "./engine.js?v=9.0";
+import { WebUIRenderer, WeatherRenderer, OP_KEYFRAMES } from "./ui.js?v=9.0";
 
 async function boot() {
-  const res = await fetch("./data/saga.json");
+  const res = await fetch("./data/saga.json?v=9.0");
   if (!res.ok) throw new Error(`Failed to load saga.json (${res.status})`);
   const data = await res.json();
 
@@ -24,7 +24,7 @@ async function boot() {
 
   ui = new WebUIRenderer(session, weather);
 
-  // URL hash preview shortcut for instant QA (e.g., #hub, #story, #clink, #battle)
+  // URL hash preview shortcut for instant QA (e.g., #hub, #en, #zh)
   const hash = window.location.hash;
   if (hash === "#hub") {
     session.state.hasWatchedOpening = true;
@@ -33,7 +33,14 @@ async function boot() {
     session.state.language = "zh";
     session.state.hasWatchedOpening = true;
     session.screen = { type: "hub" };
+  } else if (hash === "#en") {
+    session.state.language = "en";
+    session.state.hasWatchedOpening = true;
+    session.screen = { type: "hub" };
   }
+
+  // Ensure Chinese typography class is applied immediately on boot!
+  document.body.classList.toggle("lang-zh", session.lang === "zh");
 
   session.syncMusic();
   ui.render();

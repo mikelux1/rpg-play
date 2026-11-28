@@ -73,14 +73,22 @@ export const SOUNDTRACK_CATALOG = [
   },
   {
     id: "theme_epilogue_peace",
-    title: { en: "X. Hot Wine in an Age of Peace (Grand Epilogue)", zh: "十 · 共饮太平年（终章尾声）" },
+    title: { en: "X. Spring Dawn Over the Huai (Grand Epilogue)", zh: "十 · 春晓归舟（终章尾声）" },
     instruments: { en: "Luminous Guzheng · Serene Xiao · Soaring Strings · Morning Bells", zh: "明朗古筝 · 悠远洞箫 · 暖色弦乐 · 晨钟余韵" },
-    mood: { en: "Plum petals drifting over clear spring water—fifty years of ash turning at last to peace.", zh: "春水初生，梅瓣飘落清霜桥，五十年兵戈终化太平晨光。" },
+    mood: { en: "Plum petals drifting over clear spring water—fifty years of ash turning at last to quiet dawn.", zh: "春水初生，梅瓣飘落清霜桥，五十年兵戈终化晨光。" },
     loops: true,
+  },
+  {
+    id: "theme_victory_fanfare",
+    title: { en: "XI. Banner of Triumph (Victory Fanfare)", zh: "十一 · 凯歌奏捷（战胜凯旋曲）" },
+    instruments: { en: "Triumphant Brass · Dagu Roll · Sparkling Guzheng · Bright Dizi", zh: "凯旋号角 · 捷鼓 · 流光古筝 · 欢越竹笛" },
+    mood: { en: "Classic celebratory battle victory fanfare greeting every hard-won clash and duel.", zh: "经典激昂的战后凯旋乐章，每一场军阵破敌与一骑讨获胜皆为你奏响！" },
+    loops: false,
   },
 ];
 
 export const VOICE_SPEED_PRESETS = [0.9, 1.0, 1.1, 1.2, 1.4, 1.5];
+const AUDIO_VER = "9.0";
 
 export class WebAudioController {
   constructor(voiceFiles = [], onChange = () => {}) {
@@ -95,6 +103,8 @@ export class WebAudioController {
     this.lastVoiceBaseKey = null;
     this.isSpeaking = false;
     this.unlocked = false;
+    this._voiceToken = 0;
+    this._musicToken = 0;
 
     this.musicEl = new Audio();
     this.musicEl.preload = "auto";
@@ -189,15 +199,18 @@ export class WebAudioController {
       return;
     }
     this.musicEl.loop = loops;
+    const myMusicToken = ++this._musicToken;
     if (!sameTrack || forceRestart) {
-      this.musicEl.src = `./assets/audio/music/${trackName}.m4a?v=8.0`;
+      this.musicEl.src = `./assets/audio/music/${trackName}.m4a?v=${AUDIO_VER}`;
       this.musicEl.currentTime = 0;
     }
     this.musicEl.volume = this.effectiveMusicVolume;
     const p = this.musicEl.play();
     if (p && p.catch) {
       p.catch(() => {
-        this._pendingMusic = { track: trackName, loops };
+        if (myMusicToken === this._musicToken) {
+          this._pendingMusic = { track: trackName, loops };
+        }
       });
     }
     this.onChange();
@@ -214,7 +227,7 @@ export class WebAudioController {
 
   playSFX(sfxName) {
     if (!sfxName) return;
-    const el = new Audio(`./assets/audio/music/${sfxName}.m4a`);
+    const el = new Audio(`./assets/audio/music/${sfxName}.m4a?v=${AUDIO_VER}`);
     el.volume = 0.55;
     el.play().catch(() => {});
   }
@@ -224,25 +237,33 @@ export class WebAudioController {
   }
 
   playVoice(baseKey, lang, { force = false } = {}) {
+    // Always invalidate & halt any previous page's in-flight voice immediately!
+    this.stopVoice({ silent: true });
     if (!baseKey) return;
     if (!this.isVoiceEnabled && !force) return;
     const key = `${baseKey}_${lang}`;
     if (!this.voiceSet.has(key)) return;
 
+    const myToken = ++this._voiceToken;
     this.lastVoiceBaseKey = baseKey;
     this.currentVoiceBaseKey = baseKey;
     this.isSpeaking = true;
     this.musicEl.volume = this.effectiveMusicVolume;
 
-    this.voiceEl.pause();
-    this.voiceEl.src = `./assets/audio/voices/${key}.m4a?v=8.0`;
+    this.voiceEl.src = `./assets/audio/voices/${key}.m4a?v=${AUDIO_VER}`;
     this.voiceEl.playbackRate = this.voicePlaybackRate;
     if ("preservesPitch" in this.voiceEl) this.voiceEl.preservesPitch = true;
     this.voiceEl.volume = 0.96;
 
     const p = this.voiceEl.play();
-    if (p && p.catch) {
-      p.catch(() => {
+    if (p && p.then) {
+      p.then(() => {
+        // If the user navigated to a new page while audio was buffering, kill it immediately!
+        if (myToken !== this._voiceToken) {
+          try { this.voiceEl.pause(); } catch {}
+        }
+      }).catch(() => {
+        if (myToken !== this._voiceToken) return;
         this.isSpeaking = false;
         this.musicEl.volume = this.effectiveMusicVolume;
         this._pendingVoice = { baseKey, lang };
@@ -252,16 +273,22 @@ export class WebAudioController {
     this.onChange();
   }
 
-  stopVoice() {
-    this.voiceEl.pause();
-    this.voiceEl.currentTime = 0;
+  stopVoice({ silent = false } = {}) {
+    this._voiceToken += 1;
+    this._pendingVoice = null;
+    try {
+      this.voiceEl.pause();
+      this.voiceEl.removeAttribute("src");
+      this.voiceEl.load();
+    } catch {}
     this.isSpeaking = false;
     this.currentVoiceBaseKey = null;
     this.musicEl.volume = this.effectiveMusicVolume;
-    this.onChange();
+    if (!silent) this.onChange();
   }
 
   _onVoiceDone() {
+    if (!this.isSpeaking && !this.currentVoiceBaseKey) return;
     this.isSpeaking = false;
     this.currentVoiceBaseKey = null;
     this.musicEl.volume = this.effectiveMusicVolume;
