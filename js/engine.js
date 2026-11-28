@@ -940,6 +940,7 @@ export class WebGameSession {
     }
     return {
       language: lang,
+      v9LangDefaultMigrated: true,
       hasWatchedOpening: false,
       selectedChapterId: "ch1",
       freeChronicleUnlocked: false,
@@ -961,6 +962,10 @@ export class WebGameSession {
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || !parsed.currentNodes) return null;
+      if (!parsed.v9LangDefaultMigrated) {
+        parsed.language = "zh";
+        parsed.v9LangDefaultMigrated = true;
+      }
       return parsed;
     } catch { return null; }
   }
