@@ -1036,10 +1036,10 @@ export class WebUIRenderer {
       s.playVictoryFanfareOnce();
     }
 
-    // DUAL-PASS HIGH-CONTRAST DOTTED ROADS (Dark ink halo underneath + bright molten-gold dashes on top + active move glow!)
-    const shadowLines = [];
+    // Clean, refined dotted battle roads (zero heavy black bars — soft drop-shadow keeps delicate gold dashes crisp against any terrain!)
     const goldLines = [];
     const activeLines = [];
+    const hasSelection = Boolean(selUnit && validTargets.length);
     for (const edge of (b.spec.edges || [])) {
       const aId = Array.isArray(edge) ? edge[0] : edge.from;
       const bId = Array.isArray(edge) ? edge[1] : edge.to;
@@ -1047,12 +1047,13 @@ export class WebUIRenderer {
       const n2 = b.node(bId);
       if (!n1 || !n2) continue;
       const coords = `x1="${n1.x * 100}%" y1="${n1.y * 100}%" x2="${n2.x * 100}%" y2="${n2.y * 100}%"`;
-      shadowLines.push(`<line ${coords} stroke="rgba(4, 7, 12, 0.88)" stroke-width="6.5" stroke-linecap="round"/>`);
-      goldLines.push(`<line ${coords} stroke="rgba(248, 214, 130, 0.92)" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round"/>`);
-      if (selUnit && ((aId === selUnit.nodeId && validTargets.includes(bId)) || (bId === selUnit.nodeId && validTargets.includes(aId)))) {
+      const isActiveEdge = selUnit && ((aId === selUnit.nodeId && validTargets.includes(bId)) || (bId === selUnit.nodeId && validTargets.includes(aId)));
+      if (isActiveEdge) {
         const otherId = aId === selUnit.nodeId ? bId : aId;
         const isClashEdge = b.unitAt(otherId)?.side === "enemy";
-        activeLines.push(`<line class="road-active-dash" ${coords} stroke="${isClashEdge ? "#FF7058" : "#FFE79E"}" stroke-width="3.6" stroke-dasharray="8 6" stroke-linecap="round"/>`);
+        activeLines.push(`<line class="road-active-dash" ${coords} stroke="${isClashEdge ? "#FF7C66" : "#F9DE96"}" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round"/>`);
+      } else {
+        goldLines.push(`<line ${coords} stroke="rgba(246, 218, 152, ${hasSelection ? "0.46" : "0.76"})" stroke-width="1.6" stroke-dasharray="3.5 5.5" stroke-linecap="round"/>`);
       }
     }
 
@@ -1208,7 +1209,7 @@ export class WebUIRenderer {
           </div>` : ""}
 
         <div class="battle-map-wrap" id="battle-map-wrap" style="background-image:url('${imgUrl(b.spec.mapBackdrop)}')">
-          <svg class="battle-roads-svg">${shadowLines.join("")}${goldLines.join("")}${activeLines.join("")}</svg>
+          <svg class="battle-roads-svg">${goldLines.join("")}${activeLines.join("")}</svg>
           ${alertText ? `<div class="map-alert-banner">${icon("alert", 12)} ${escHtml(t(alertText, s.lang))}</div>` : ""}
           ${nodesHtml}
         </div>

@@ -1,7 +1,7 @@
 // TIANMING: THREE STARS OF FROST — Web Entry Point
 import { WebAudioController } from "./audio.js?v=9.0";
 import { WebGameSession } from "./engine.js?v=9.0";
-import { WebUIRenderer, WeatherRenderer, OP_KEYFRAMES } from "./ui.js?v=9.0";
+import { WebUIRenderer, WeatherRenderer, OP_KEYFRAMES } from "./ui.js?v=9.1";
 
 async function boot() {
   const res = await fetch("./data/saga.json?v=9.0");
